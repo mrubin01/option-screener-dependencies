@@ -8,8 +8,10 @@ This project generates dependency data files consumed by the separate `option_sc
 project. It uses `yfinance` to enrich raw ticker lists with sector, industry, and beta data,
 then filters stocks down to a set matching specific criteria.
 
-The project is in early bootstrap stage — `main.py` currently only ingests the raw ticker
-universe; sector/industry/beta enrichment and filtering are not yet implemented.
+`main.py` implements the full pipeline: for each exchange it reads the raw ticker list,
+filters to equities/ETFs under a price threshold with an option expiring in the next 30
+days, and writes the matches (ticker, sector, industry, beta, ex-dividend date, earnings
+date) to a CSV.
 
 ## Environment
 
@@ -17,7 +19,8 @@ Use the dedicated conda environment `option_screener-dependencies` (not the syst
 
 ```bash
 conda activate option_screener-dependencies
-python main.py
+python main.py               # full run across all 3 exchanges
+python main.py --limit 100   # cap tickers scanned per exchange, for testing
 ```
 
 ## Input data
