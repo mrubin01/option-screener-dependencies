@@ -79,11 +79,23 @@ def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> 
     if not has_option_in_window(expirations, OPTIONS_WINDOW_DAYS):
         return None
 
+    rate_limiter.wait()
+    try:
+        calendar = yf_ticker.calendar
+    except Exception as e:
+        print(f"  {symbol}: failed to fetch calendar ({e})")
+        calendar = {}
+
+    ex_dividend_date = calendar.get("Ex-Dividend Date")
+    earnings_dates = calendar.get("Earnings Date") or []
+
     return {
         "ticker": symbol,
         "sector": info.get("sector") or "",
         "industry": info.get("industry") or "",
         "beta": info.get("beta") if info.get("beta") is not None else "",
+        "ex_dividend_date": ex_dividend_date.isoformat() if ex_dividend_date else "",
+        "earnings_date": earnings_dates[0].isoformat() if earnings_dates else "",
     }
 
 
@@ -102,12 +114,19 @@ def process_exchange(name: str, tickers: list[str], max_price: float, csv_name: 
     with csv_path.open("a", newline="") as csv_f, progress_path.open("a") as progress_f:
         writer = csv.writer(csv_f)
         if write_header:
-            writer.writerow(["ticker", "sector", "industry", "beta"])
+            writer.writerow(["ticker", "sector", "industry", "beta", "ex_dividend_date", "earnings_date"])
 
         for i, symbol in enumerate(remaining, start=1):
             result = process_ticker(symbol, max_price, rate_limiter)
             if result:
-                writer.writerow([result["ticker"], result["sector"], result["industry"], result["beta"]])
+                writer.writerow([
+                    result["ticker"],
+                    result["sector"],
+                    result["industry"],
+                    result["beta"],
+                    result["ex_dividend_date"],
+                    result["earnings_date"],
+                ])
                 csv_f.flush()
 
             progress_f.write(symbol + "\n")
