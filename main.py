@@ -56,7 +56,7 @@ def has_option_in_window(expirations: tuple[str, ...], window_days: int) -> bool
 
 
 def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> dict | None:
-    yf_ticker = yf.Ticker(symbol)
+    yf_ticker = yf.Ticker(symbol.replace("/", "-"))
 
     rate_limiter.wait()
     try:
