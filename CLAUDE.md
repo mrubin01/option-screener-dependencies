@@ -11,7 +11,8 @@ then filters stocks down to a set matching specific criteria.
 `main.py` implements the full pipeline: for each exchange it reads the raw ticker list,
 filters to equities/ETFs under a price threshold with an option expiring in the next 30
 days, and writes the matches (ticker, sector, industry, beta, ex-dividend date, earnings
-date) to a CSV.
+date) to a CSV. Ex-dividend and earnings dates that have already passed are omitted
+(written as an empty field) rather than shown as stale past dates.
 
 ## Environment
 

@@ -86,8 +86,16 @@ def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> 
         print(f"  {symbol}: failed to fetch calendar ({e})")
         calendar = {}
 
+    today = date.today()
+
     ex_dividend_date = calendar.get("Ex-Dividend Date")
+    if ex_dividend_date and ex_dividend_date < today:
+        ex_dividend_date = None
+
     earnings_dates = calendar.get("Earnings Date") or []
+    earnings_date = earnings_dates[0] if earnings_dates else None
+    if earnings_date and earnings_date < today:
+        earnings_date = None
 
     return {
         "ticker": symbol,
@@ -95,7 +103,7 @@ def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> 
         "industry": info.get("industry") or "",
         "beta": info.get("beta") if info.get("beta") is not None else "",
         "ex_dividend_date": ex_dividend_date.isoformat() if ex_dividend_date else "",
-        "earnings_date": earnings_dates[0].isoformat() if earnings_dates else "",
+        "earnings_date": earnings_date.isoformat() if earnings_date else "",
     }
 
 
