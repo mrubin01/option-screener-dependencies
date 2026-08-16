@@ -172,6 +172,9 @@ def main() -> None:
             tickers = tickers[: args.limit]
         process_exchange(name, tickers, max_price, csv_name, rate_limiter)
 
+    print("Copy the new files from ~shared_data/stock_options/ into ~options-saas-refactored-phase1/scanner/metadata/")
+    print("Commit these files into github to update docker and the staging/prod envs")
+
 
 if __name__ == "__main__":
     main()
