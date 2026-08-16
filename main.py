@@ -112,7 +112,19 @@ def process_exchange(name: str, tickers: list[str], max_price: float, csv_name: 
     csv_path = OUTPUT_DIR / csv_name
     progress_path = OUTPUT_DIR / f".progress_{name}.txt"
 
-    processed = set(progress_path.read_text().splitlines()) if progress_path.exists() else set()
+    today_str = date.today().isoformat()
+    progress_lines = progress_path.read_text().splitlines() if progress_path.exists() else []
+    stale = not progress_lines or progress_lines[0] != f"# run_date: {today_str}"
+
+    if stale:
+        # Progress is from a previous day (or missing) - a daily scan should reflect
+        # today's prices/beta/dates, not resume a run that finished long ago.
+        processed: set[str] = set()
+        progress_path.write_text(f"# run_date: {today_str}\n")
+        csv_path.unlink(missing_ok=True)
+    else:
+        processed = set(progress_lines[1:])
+
     remaining = [t for t in tickers if t not in processed]
 
     write_header = not csv_path.exists()

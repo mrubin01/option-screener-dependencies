@@ -14,6 +14,12 @@ days, and writes the matches (ticker, sector, industry, beta, ex-dividend date, 
 date) to a CSV. Ex-dividend and earnings dates that have already passed are omitted
 (written as an empty field) rather than shown as stale past dates.
 
+Progress per exchange is tracked in `.progress_{exchange}.txt`, whose first line stamps the
+date of the run it belongs to. Reruns on the same day resume from where they left off
+(already-processed tickers aren't rechecked). Once that stamped date is no longer today, the
+progress file and its CSV are treated as stale and the exchange starts over from scratch —
+each calendar day gets a full rescan, since price/beta/dividend/earnings data changes daily.
+
 ## Environment
 
 Use the dedicated conda environment `option_screener-dependencies` (not the system Python):
