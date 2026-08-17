@@ -13,11 +13,13 @@ OUTPUT_DIR = SHARED_DATA_DIR / "stock_options"
 OPTIONS_WINDOW_DAYS = 30
 CALLS_PER_MINUTE = 55
 
+EXCLUDED_SECTORS = {"Healthcare"}
+
 # (ticker file, max price, output csv name)
 EXCHANGES = [
-    ("nasdaq", SHARED_DATA_DIR / "nasdaq_tickers_last.txt", 50.0, "stocks_with_options_nasdaq.csv"),
-    ("nyse", SHARED_DATA_DIR / "nyse_tickers_last.txt", 50.0, "stocks_with_options_nyse.csv"),
-    ("arca", SHARED_DATA_DIR / "arca_tickers_last.txt", 150.0, "stocks_with_options_arca.csv"),
+    ("nasdaq", SHARED_DATA_DIR / "nasdaq_tickers_last.txt", 100.0, "stocks_with_options_nasdaq.csv"),
+    ("nyse", SHARED_DATA_DIR / "nyse_tickers_last.txt", 100.0, "stocks_with_options_nyse.csv"),
+    ("arca", SHARED_DATA_DIR / "arca_tickers_last.txt", 200.0, "stocks_with_options_arca.csv"),
 ]
 
 
@@ -69,6 +71,10 @@ def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> 
     if price is None or price >= max_price:
         return None
 
+    sector = info.get("sector") or ""
+    if sector in EXCLUDED_SECTORS:
+        return None
+
     rate_limiter.wait()
     try:
         expirations = yf_ticker.options
@@ -99,7 +105,7 @@ def process_ticker(symbol: str, max_price: float, rate_limiter: RateLimiter) -> 
 
     return {
         "ticker": symbol,
-        "sector": info.get("sector") or "",
+        "sector": sector,
         "industry": info.get("industry") or "",
         "beta": info.get("beta") if info.get("beta") is not None else "",
         "ex_dividend_date": ex_dividend_date.isoformat() if ex_dividend_date else "",
