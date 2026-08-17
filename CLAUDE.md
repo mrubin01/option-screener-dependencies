@@ -9,10 +9,16 @@ project. It uses `yfinance` to enrich raw ticker lists with sector, industry, an
 then filters stocks down to a set matching specific criteria.
 
 `main.py` implements the full pipeline: for each exchange it reads the raw ticker list,
-filters to equities/ETFs under a price threshold with an option expiring in the next 30
-days, and writes the matches (ticker, sector, industry, beta, ex-dividend date, earnings
-date) to a CSV. Ex-dividend and earnings dates that have already passed are omitted
-(written as an empty field) rather than shown as stale past dates.
+filters to equities/ETFs under a price threshold (NASDAQ/NYSE $100, ARCA $200) with an
+option expiring in the next 30 days, excludes the Healthcare sector, and writes the matches
+(ticker, sector, industry, beta, ex-dividend date, earnings date) to a CSV. Ex-dividend and
+earnings dates that have already passed are omitted (written as an empty field) rather than
+shown as stale past dates.
+
+Healthcare is excluded because that sector is prone to extreme binary event risk around FDA
+approval/rejection decisions (-50% to -80% moves in days), which breaks the risk assumptions
+options strategies rely on. The sector check runs right after the price filter, before the
+`.options`/`.calendar` API calls, so excluded tickers also skip those calls.
 
 Progress per exchange is tracked in `.progress_{exchange}.txt`, whose first line stamps the
 date of the run it belongs to. Reruns on the same day resume from where they left off
